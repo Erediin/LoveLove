@@ -149,6 +149,11 @@
           "id": "my487r3hqiv96b",
           "text": "harry potter",
           "checked": false
+        },
+        {
+          "id": "my6ukjkblq59io",
+          "text": "Vikings",
+          "checked": false
         }
       ]
     },
@@ -264,6 +269,10 @@
     }
   ],
   "history": [
+    {
+      "at": 1798436353547,
+      "message": "Adicionou Vikings · Séries ¬w¬"
+    },
     {
       "at": 1798436334608,
       "message": "Editou oshinoko em animes pra ver"
