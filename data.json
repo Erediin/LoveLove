@@ -252,12 +252,22 @@
         {
           "id": "mwuibmt8hfmqq9",
           "text": "oshinoko",
-          "checked": true
+          "checked": true,
+          "favorite": false,
+          "priority": 0,
+          "date": "",
+          "ere": 4,
+          "dada": 0,
+          "cover": ""
         }
       ]
     }
   ],
   "history": [
+    {
+      "at": 1798436334608,
+      "message": "Editou oshinoko em animes pra ver"
+    },
     {
       "at": 1798436330445,
       "message": "Editou No game no life em animes pra ver"
