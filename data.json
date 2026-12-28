@@ -268,12 +268,6 @@
       ]
     },
     {
-      "id": "my6ulx7ffxt59w",
-      "name": "testtt",
-      "color": "#ff8fab",
-      "items": []
-    },
-    {
       "id": "my6ulzhe2898gp",
       "name": "rest",
       "color": "#ff8fab",
@@ -299,6 +293,10 @@
     }
   ],
   "history": [
+    {
+      "at": 1798436440519,
+      "message": "Apaga lista \"testtt\""
+    },
     {
       "at": 1798436437962,
       "message": "Apaga lista \"test\""
