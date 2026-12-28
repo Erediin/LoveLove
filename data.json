@@ -34,7 +34,13 @@
         {
           "id": "muvncfudkhkfkt",
           "text": "Homem-Aranha: Um Novo Dia",
-          "checked": true
+          "checked": true,
+          "favorite": false,
+          "priority": 0,
+          "date": "",
+          "ere": 0,
+          "dada": 3,
+          "cover": ""
         },
         {
           "id": "mvvpuvlkjhbpdk",
@@ -210,6 +216,10 @@
     }
   ],
   "history": [
+    {
+      "at": 1798436262330,
+      "message": "Editou Homem-Aranha: Um Novo Dia em Filmes para ver :D"
+    },
     {
       "at": 1798436253588,
       "message": "Editou Avatar 3 em Filmes para ver :D"
