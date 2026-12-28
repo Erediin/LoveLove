@@ -528,8 +528,13 @@
   .pin-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
   #folders h2{font:700 22px var(--font-display);margin:0;overflow-wrap:anywhere}
   .pin-head button{background:var(--surface-2);color:var(--text);padding:9px 14px;border:1px solid var(--border);border-radius:12px}
-  #folders iframe{display:block;width:100%;height:530px;border:none;background:white;border-radius:14px;margin-bottom:12px}
-  #folders a{color:var(--accent);font-weight:700;text-decoration:none}
+  #folders iframe{display:block;width:100%;height:510px;border:1px solid var(--border);background:var(--surface-2);border-radius:16px;margin-bottom:12px}
+  #folders a{display:block;text-align:center;padding:10px;color:var(--accent);font-weight:700;text-decoration:none;border-radius:12px}
+  .dark #folders a{color:#ff92b6}
+  #folders a:hover,.pin-head button:hover{background:var(--accent-soft)}
+  #tools nav.bar{display:flex}
+  #tools nav #theme{min-width:42px}
+  @media(max-width:550px){#tools nav button{min-width:0;flex:1}#tools nav #theme{flex:0 0 44px}#theme span{display:none}}
   .empty-pins{text-align:center;max-width:620px;margin:24px auto;padding:34px}
   .empty-pins button{background:var(--accent);color:white;border:none;border-radius:18px;padding:12px 20px;font-weight:700}
 </style>
@@ -560,11 +565,11 @@
   <nav class="bar" aria-label="Seções">
     <button id="listsTab" aria-pressed="true">Listas</button>
     <button id="pinsTab" aria-pressed="false">Pinterest</button>
+    <button id="theme" aria-label="Alternar tema">☾<span> Tema</span></button>
   </nav>
   <div class="bar" id="listTools">
     <button id="draw">⚄ Sortear</button><button id="agenda">▦ Calendário</button>
     <button id="log">◷ Histórico</button><button id="prefs">♡ Nosso espaço</button>
-    <button id="theme" aria-label="Alternar tema">☾ Tema</button>
     <button id="backup">Backup</button>
     <button id="install" hidden>Instalar</button>
   </div>
@@ -683,7 +688,7 @@
 (function () {
   "use strict";
 
-  const SITE_VERSION = "2.1.0";
+  const SITE_VERSION = "2.1.1";
   const LS_KEY = "listas-casal-config-v1";
   const PENDING_KEY = "listas-casal-pending-v1";
   const PALETTE = ["#ff8fab", "#ffb37b", "#ffd166", "#7fe3b4", "#7ec8f2", "#c9a6f5"];
@@ -1018,7 +1023,11 @@
   };
   const root=document.documentElement;
   root.classList.toggle("dark",localStorage.getItem("love-dark")==="1");
-  el("theme").onclick=()=>localStorage.setItem("love-dark",root.classList.toggle("dark")?"1":"0");
+  el("theme").onclick=()=>{
+    const dark=root.classList.toggle("dark");
+    localStorage.setItem("love-dark",dark?"1":"0");
+    for(const frame of el("folders").querySelectorAll("iframe"))syncFrameTheme(frame);
+  };
   function counter(){
     const s=data?.togetherSince ?? localStorage.getItem("love-start");
     const days=(Date.parse(day(new Date()))-Date.parse(s))/86400000;
@@ -1173,6 +1182,42 @@
     });
     link.focus();
   }
+  function syncFrameTheme(frame){
+    // Sandboxed documents have opaque origins. Send only the theme.
+    frame.contentWindow?.postMessage(root.classList.contains("dark")?"love:dark":"love:light","*");
+  }
+  function boardDocument(url){
+    const safe=boardURL(url);
+    if(!safe)throw Error("Pasta inválida");
+    return `<!doctype html><html class="${root.classList.contains("dark")?"dark":""}">
+    <head><meta charset="utf-8"><meta name="referrer" content="no-referrer">
+    <style>
+      :root{--panel:#fff5f8;--ink:#4a3b47;--line:#ffd9e6;--thumb:#e896b5;--hover:#ffe5ee}
+      :root.dark{color-scheme:dark;--panel:#403248;--ink:#fff1f6;--line:#59405a;--thumb:#ad799c;--hover:#523950}
+      html,body{margin:0;background:var(--panel);color:var(--ink);text-align:center;font:14px "Segoe UI",system-ui,sans-serif}
+      /* Pinterest generates versioned class names. Leave pin images and logo artwork intact. */
+      html body :is(span,div,a,button,strong,b,small,p){
+        background-color:transparent!important;color:var(--ink)!important;
+        font-family:inherit!important;border-color:var(--line)!important;box-shadow:none!important;
+      }
+      html body>span{border:none!important;border-radius:0!important}
+      html body :is(a,button):hover{background-color:var(--hover)!important}
+      html body img:not([src*="logo"]){border-radius:10px}
+      html body [class*="_pin"] img{border-radius:10px!important}
+      html body [class*="_ft"]{border-top:1px solid var(--line)!important}
+      *{scrollbar-color:var(--thumb) transparent;scrollbar-width:thin}
+      body>a[data-pin-do]{display:block;padding:24px;line-height:1.6}
+    </style></head><body>
+    <a data-pin-do="embedBoard" data-pin-scale-height="390" data-pin-scale-width="105" href="${safe}">Se os pins não aparecerem, use o link abaixo.</a>
+    <script>
+      addEventListener("message",e=>{
+        if(e.source===parent && (e.data==="love:light"||e.data==="love:dark"))
+          document.documentElement.classList.toggle("dark",e.data==="love:dark");
+      });
+    <\/script>
+    <script async defer src="https://assets.pinterest.com/js/pinit.js"><\/script>
+    </body></html>`;
+  }
   function renderFolders(){
     const area=el("folders");
     area.replaceChildren();
@@ -1196,9 +1241,8 @@
       frame.loading="lazy";
       frame.setAttribute("sandbox","allow-scripts allow-popups allow-popups-to-escape-sandbox");
       frame.referrerPolicy="no-referrer";
-      frame.srcdoc='<meta name="referrer" content="no-referrer"><style>body{margin:0;text-align:center;font:14px system-ui;color:#776070}a{color:inherit}</style>'+
-        '<a data-pin-do="embedBoard" data-pin-scale-height="390" data-pin-scale-width="105" href="'+url+'">Se os pins não aparecerem, use o link abaixo.</a>'+
-        '<script async defer src="https://assets.pinterest.com/js/pinit.js"><\/script>';
+      frame.addEventListener("load",()=>syncFrameTheme(frame));
+      frame.srcdoc=boardDocument(url);
       card.append(frame);
       const open=node("a","Abrir no Pinterest ↗",card);
       open.href=url;open.target="_blank";open.rel="noopener noreferrer";
