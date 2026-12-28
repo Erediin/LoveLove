@@ -29,7 +29,7 @@
         {
           "id": "mu6ubi79pm776m",
           "text": "Harry Potters",
-          "checked": true
+          "checked": false
         },
         {
           "id": "muvncfudkhkfkt",
@@ -222,6 +222,10 @@
     }
   ],
   "history": [
+    {
+      "at": 1798436289777,
+      "message": "Desmarcou Harry Potters · Filmes para ver :D"
+    },
     {
       "at": 1798436285099,
       "message": "Editou apocalipse Z em Filmes para ver :D"
