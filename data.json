@@ -283,9 +283,19 @@
           "checked": false
         }
       ]
+    },
+    {
+      "id": "my6veqpwek11hc",
+      "name": "ere blender ideias",
+      "color": "#ffd166",
+      "items": []
     }
   ],
   "history": [
+    {
+      "at": 1798437762500,
+      "message": "Adiciona lista \"ere blender ideias\""
+    },
     {
       "at": 1798437726045,
       "message": "Adicionou piercing umbibo e peito roupa 1 · Ere Blender to do"
