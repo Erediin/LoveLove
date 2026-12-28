@@ -667,7 +667,7 @@
 (function () {
   "use strict";
 
-  const SITE_VERSION = "2.0.0";
+  const SITE_VERSION = "2.0.1";
   const LS_KEY = "listas-casal-config-v1";
   const PENDING_KEY = "listas-casal-pending-v1";
   const PALETTE = ["#ff8fab", "#ffb37b", "#ffd166", "#7fe3b4", "#7ec8f2", "#c9a6f5"];
@@ -1093,7 +1093,8 @@
 
   function deleteItem(listId, itemId) {
     const list = data.lists.find(l => l.id === listId);
-    if (!list) return;
+    const item = list?.items.find(i => i.id === itemId);
+    if (!item) return;
     withSave(() => { list.items = list.items.filter(i => i.id !== itemId); }, `Removeu ${item.text} · ${list.name}`);
   }
 
