@@ -197,7 +197,13 @@
         {
           "id": "mutipn1qxq39u9",
           "text": "Cyberpunk Phanton Liberty",
-          "checked": true
+          "checked": true,
+          "favorite": false,
+          "priority": 0,
+          "date": "",
+          "ere": 5,
+          "dada": 0,
+          "cover": ""
         },
         {
           "id": "mutiqgriaxdk8s",
@@ -240,6 +246,10 @@
     }
   ],
   "history": [
+    {
+      "at": 1798436318800,
+      "message": "Editou Cyberpunk Phanton Liberty em Ere jogos"
+    },
     {
       "at": 1798436311217,
       "message": "Editou Baldurs Gays 3 em Jogos para Jojar :3"
