@@ -283,6 +283,10 @@
   ],
   "history": [
     {
+      "at": 1798437433162,
+      "message": "Atualizou Juntos desde"
+    },
+    {
       "at": 1798436688951,
       "message": "Removeu Vikings · Séries ¬w¬"
     },
@@ -378,5 +382,6 @@
       "at": 1798436253588,
       "message": "Editou Avatar 3 em Filmes para ver :D"
     }
-  ]
+  ],
+  "togetherSince": "2026-08-11"
 }
