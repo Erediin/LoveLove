@@ -55,7 +55,13 @@
         {
           "id": "mvyv7pfafqcpr1",
           "text": "apocalipse Z",
-          "checked": true
+          "checked": true,
+          "favorite": false,
+          "priority": 0,
+          "date": "",
+          "ere": 0,
+          "dada": 2,
+          "cover": ""
         },
         {
           "id": "mw0c5j1z655kf8",
@@ -216,6 +222,10 @@
     }
   ],
   "history": [
+    {
+      "at": 1798436266637,
+      "message": "Editou apocalipse Z em Filmes para ver :D"
+    },
     {
       "at": 1798436262330,
       "message": "Editou Homem-Aranha: Um Novo Dia em Filmes para ver :D"
