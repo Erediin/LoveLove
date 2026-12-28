@@ -522,13 +522,14 @@
   @media(prefers-reduced-motion:no-preference){dialog[open]{animation:appear .18s ease-out}@keyframes appear{from{opacity:0;transform:translateY(9px)}}}
   #tools [aria-pressed="true"]{background:var(--text);color:var(--surface)}
   #tools nav button{min-width:118px;border-radius:24px}
-  #folders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,410px),1fr));gap:22px;margin:8px clamp(14px,4vw,56px)}
+  #folders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,410px),1fr));gap:18px;margin:8px clamp(14px,4vw,56px);justify-items:center}
   #folders article,.empty-pins{box-sizing:border-box;background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:18px;box-shadow:0 8px 28px #873d7410;min-width:0}
-  #folders article:only-child{width:min(100%,670px);justify-self:center}
-  .pin-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+  #folders article{width:min(100%,754px);padding:6px 8px 8px;border-radius:16px;align-self:start}
+  #folders article:only-child{width:min(100%,670px)}
+  .pin-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 5px;padding-left:3px}
   #folders h2{font:700 22px var(--font-display);margin:0;overflow-wrap:anywhere}
   .pin-head button{background:transparent;color:var(--text-muted);border:0;border-radius:50%;width:36px;height:36px;flex:none;font-size:22px}
-  #folders iframe{display:block;width:100%;height:456px;border:0;background:transparent}
+  #folders iframe{display:block;width:100%;height:450px;border:0;background:transparent;border-radius:9px}
   .pin-head a{color:inherit;text-decoration:none}
   .pin-head a:hover,.pin-head button:hover{color:var(--accent)}
   .pin-head button:hover{background:var(--accent-soft)}
@@ -688,7 +689,7 @@
 (function () {
   "use strict";
 
-  const SITE_VERSION = "2.1.2";
+  const SITE_VERSION = "2.1.3";
   const LS_KEY = "listas-casal-config-v1";
   const PENDING_KEY = "listas-casal-pending-v1";
   const PALETTE = ["#ff8fab", "#ffb37b", "#ffd166", "#7fe3b4", "#7ec8f2", "#c9a6f5"];
@@ -1195,6 +1196,7 @@
       :root{--panel:#fff;--ink:#4a3b47;--line:transparent;--thumb:#e896b5;--hover:#ffe5ee}
       :root.dark{color-scheme:dark;--panel:#31273b;--ink:#fff1f6;--thumb:#ad799c;--hover:#523950}
       html,body{margin:0;background:var(--panel);color:var(--ink);text-align:center;font:14px "Segoe UI",system-ui,sans-serif}
+      html body>span{vertical-align:top!important}
       /* Pinterest generates versioned class names. Leave pin images and logo artwork intact. */
       html body :is(span,div,a,button,strong,b,small,p){
         background-color:transparent!important;color:var(--ink)!important;
