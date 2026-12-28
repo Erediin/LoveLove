@@ -261,15 +261,13 @@
           "cover": ""
         }
       ]
-    },
-    {
-      "id": "my6um1lwr4noaj",
-      "name": "eu",
-      "color": "#ff8fab",
-      "items": []
     }
   ],
   "history": [
+    {
+      "at": 1798437548156,
+      "message": "Apaga lista \"eu\""
+    },
     {
       "at": 1798437546482,
       "message": "Apaga lista \"amo\""
