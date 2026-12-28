@@ -314,6 +314,10 @@
   ],
   "history": [
     {
+      "at": 1798438171709,
+      "message": "Adicionou pasta: Booth ideias"
+    },
+    {
       "at": 1798437795625,
       "message": "Adicionou roupa da mina branca do anime da tesoura · ere blender ideias"
     },
@@ -470,5 +474,12 @@
       "message": "Editou Avatar 3 em Filmes para ver :D"
     }
   ],
-  "togetherSince": "2026-08-11"
+  "togetherSince": "2026-08-11",
+  "folders": [
+    {
+      "id": "my6vnigte8x0b4",
+      "name": "Booth ideias",
+      "url": "https://www.pinterest.com/feehpipper/ideia-booth/"
+    }
+  ]
 }
