@@ -276,11 +276,20 @@
           "id": "my6vd715afo4ec",
           "text": "Coleira pra roupa 1",
           "checked": false
+        },
+        {
+          "id": "my6vdyl9329i9f",
+          "text": "piercing umbibo e peito roupa 1",
+          "checked": false
         }
       ]
     }
   ],
   "history": [
+    {
+      "at": 1798437726045,
+      "message": "Adicionou piercing umbibo e peito roupa 1 · Ere Blender to do"
+    },
     {
       "at": 1798437690329,
       "message": "Adicionou Coleira pra roupa 1 · Ere Blender to do"
