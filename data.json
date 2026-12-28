@@ -18,7 +18,13 @@
         {
           "id": "mu5dx867j3zzfd",
           "text": "Avatar 3",
-          "checked": true
+          "checked": true,
+          "favorite": false,
+          "priority": 0,
+          "date": "",
+          "ere": 4,
+          "dada": 0,
+          "cover": ""
         },
         {
           "id": "mu6ubi79pm776m",
@@ -201,6 +207,12 @@
           "checked": true
         }
       ]
+    }
+  ],
+  "history": [
+    {
+      "at": 1798436253588,
+      "message": "Editou Avatar 3 em Filmes para ver :D"
     }
   ]
 }
