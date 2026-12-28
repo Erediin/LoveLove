@@ -288,10 +288,20 @@
       "id": "my6veqpwek11hc",
       "name": "ere blender ideias",
       "color": "#ffd166",
-      "items": []
+      "items": [
+        {
+          "id": "my6vet8zvty232",
+          "text": "nipple plastie q quando vc puxa o peito balança",
+          "checked": false
+        }
+      ]
     }
   ],
   "history": [
+    {
+      "at": 1798437765779,
+      "message": "Adicionou nipple plastie q quando vc puxa o peito balança · ere blender ideias"
+    },
     {
       "at": 1798437762500,
       "message": "Adiciona lista \"ere blender ideias\""
