@@ -120,7 +120,13 @@
         {
           "id": "mug0tqtdm2jgih",
           "text": "VIkings",
-          "checked": true
+          "checked": true,
+          "favorite": false,
+          "priority": 0,
+          "date": "",
+          "ere": 4,
+          "dada": 0,
+          "cover": ""
         },
         {
           "id": "mw0c5rzlr4m5ci",
@@ -222,6 +228,10 @@
     }
   ],
   "history": [
+    {
+      "at": 1798436296624,
+      "message": "Editou VIkings em Séries ¬w¬"
+    },
     {
       "at": 1798436289777,
       "message": "Desmarcou Harry Potters · Filmes para ver :D"
