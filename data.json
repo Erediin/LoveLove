@@ -220,7 +220,13 @@
         {
           "id": "mv6augqqihmrdh",
           "text": "No game no life",
-          "checked": true
+          "checked": true,
+          "favorite": false,
+          "priority": 0,
+          "date": "",
+          "ere": 3,
+          "dada": 0,
+          "cover": ""
         },
         {
           "id": "mvd4exevnqwoos",
@@ -252,6 +258,10 @@
     }
   ],
   "history": [
+    {
+      "at": 1798436330445,
+      "message": "Editou No game no life em animes pra ver"
+    },
     {
       "at": 1798436326342,
       "message": "Editou cyberpunk novo em animes pra ver"
