@@ -527,11 +527,11 @@
   #folders article:only-child{width:min(100%,670px);justify-self:center}
   .pin-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
   #folders h2{font:700 22px var(--font-display);margin:0;overflow-wrap:anywhere}
-  .pin-head button{background:var(--surface-2);color:var(--text);padding:9px 14px;border:1px solid var(--border);border-radius:12px}
-  #folders iframe{display:block;width:100%;height:510px;border:1px solid var(--border);background:var(--surface-2);border-radius:16px;margin-bottom:12px}
-  #folders a{display:block;text-align:center;padding:10px;color:var(--accent);font-weight:700;text-decoration:none;border-radius:12px}
-  .dark #folders a{color:#ff92b6}
-  #folders a:hover,.pin-head button:hover{background:var(--accent-soft)}
+  .pin-head button{background:transparent;color:var(--text-muted);border:0;border-radius:50%;width:36px;height:36px;flex:none;font-size:22px}
+  #folders iframe{display:block;width:100%;height:456px;border:0;background:transparent}
+  .pin-head a{color:inherit;text-decoration:none}
+  .pin-head a:hover,.pin-head button:hover{color:var(--accent)}
+  .pin-head button:hover{background:var(--accent-soft)}
   #tools nav.bar{display:flex}
   #tools nav #theme{min-width:42px}
   @media(max-width:550px){#tools nav button{min-width:0;flex:1}#tools nav #theme{flex:0 0 44px}#theme span{display:none}}
@@ -688,7 +688,7 @@
 (function () {
   "use strict";
 
-  const SITE_VERSION = "2.1.1";
+  const SITE_VERSION = "2.1.2";
   const LS_KEY = "listas-casal-config-v1";
   const PENDING_KEY = "listas-casal-pending-v1";
   const PALETTE = ["#ff8fab", "#ffb37b", "#ffd166", "#7fe3b4", "#7ec8f2", "#c9a6f5"];
@@ -1192,23 +1192,30 @@
     return `<!doctype html><html class="${root.classList.contains("dark")?"dark":""}">
     <head><meta charset="utf-8"><meta name="referrer" content="no-referrer">
     <style>
-      :root{--panel:#fff5f8;--ink:#4a3b47;--line:#ffd9e6;--thumb:#e896b5;--hover:#ffe5ee}
-      :root.dark{color-scheme:dark;--panel:#403248;--ink:#fff1f6;--line:#59405a;--thumb:#ad799c;--hover:#523950}
+      :root{--panel:#fff;--ink:#4a3b47;--line:transparent;--thumb:#e896b5;--hover:#ffe5ee}
+      :root.dark{color-scheme:dark;--panel:#31273b;--ink:#fff1f6;--thumb:#ad799c;--hover:#523950}
       html,body{margin:0;background:var(--panel);color:var(--ink);text-align:center;font:14px "Segoe UI",system-ui,sans-serif}
       /* Pinterest generates versioned class names. Leave pin images and logo artwork intact. */
       html body :is(span,div,a,button,strong,b,small,p){
         background-color:transparent!important;color:var(--ink)!important;
         font-family:inherit!important;border-color:var(--line)!important;box-shadow:none!important;
       }
-      html body>span{border:none!important;border-radius:0!important}
+      html body>span{border:none!important;border-radius:0!important;padding:0!important;margin:0!important}
+      /* Keep the original pin links and scrolling grid, without duplicate board controls. */
+      html body :is([class$="_hd"],[class$="_ft"],[class$="_header"],[class$="_footer"]):not(:has(a[href*="/pin/"])){
+        display:none!important
+      }
+      html body>span:has(a[href*="/pin/"])>:is(span,div,a):not(:has(a[href*="/pin/"])):not(a[href*="/pin/"]){
+        display:none!important
+      }
+      html body [class$="_bd"]{border:0!important;margin:0!important;padding:0!important}
       html body :is(a,button):hover{background-color:var(--hover)!important}
       html body img:not([src*="logo"]){border-radius:10px}
       html body [class*="_pin"] img{border-radius:10px!important}
-      html body [class*="_ft"]{border-top:1px solid var(--line)!important}
       *{scrollbar-color:var(--thumb) transparent;scrollbar-width:thin}
       body>a[data-pin-do]{display:block;padding:24px;line-height:1.6}
     </style></head><body>
-    <a data-pin-do="embedBoard" data-pin-scale-height="390" data-pin-scale-width="105" href="${safe}">Se os pins não aparecerem, use o link abaixo.</a>
+    <a data-pin-do="embedBoard" data-pin-scale-height="450" data-pin-scale-width="105" href="${safe}" target="_blank" rel="noopener noreferrer">Se os pins não aparecerem, toque no nome da pasta para abrir no Pinterest.</a>
     <script>
       addEventListener("message",e=>{
         if(e.source===parent && (e.data==="love:light"||e.data==="love:dark"))
@@ -1231,10 +1238,15 @@
     for(const folder of data.folders){
       const card=node("article","",area);
       const head=node("div","",card);head.className="pin-head";
-      node("h2",folder.name,head);
-      btn("Editar",()=>editFolder(folder),false,head);
+      const title=node("h2","",head);
+      const edit=btn("⋯",()=>editFolder(folder),false,head);
+      edit.title="Editar pasta";
+      edit.setAttribute("aria-label","Editar pasta "+folder.name);
       const url=boardURL(folder.url);
-      if(!url)continue;
+      if(!url){title.textContent=folder.name;continue}
+      const open=node("a",folder.name,title);
+      open.href=url;open.target="_blank";open.rel="noopener noreferrer";
+      open.title="Abrir no Pinterest";
       // Keep third-party code isolated from the parent page and its GitHub token.
       const frame=document.createElement("iframe");
       frame.title="Pinterest · "+folder.name;
@@ -1244,8 +1256,6 @@
       frame.addEventListener("load",()=>syncFrameTheme(frame));
       frame.srcdoc=boardDocument(url);
       card.append(frame);
-      const open=node("a","Abrir no Pinterest ↗",card);
-      open.href=url;open.target="_blank";open.rel="noopener noreferrer";
     }
   }
   function switchTab(pins){
