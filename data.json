@@ -149,11 +149,6 @@
           "id": "my487r3hqiv96b",
           "text": "harry potter",
           "checked": false
-        },
-        {
-          "id": "my6ukjkblq59io",
-          "text": "Vikings",
-          "checked": false
         }
       ]
     },
@@ -287,6 +282,10 @@
     }
   ],
   "history": [
+    {
+      "at": 1798436688951,
+      "message": "Removeu Vikings · Séries ¬w¬"
+    },
     {
       "at": 1798436444029,
       "message": "Apaga lista \"rest\""
