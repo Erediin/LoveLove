@@ -149,6 +149,11 @@
           "id": "my487r3hqiv96b",
           "text": "harry potter",
           "checked": false
+        },
+        {
+          "id": "my6vb2x2q2mnf8",
+          "text": "Dark",
+          "checked": false
         }
       ]
     },
@@ -264,6 +269,10 @@
     }
   ],
   "history": [
+    {
+      "at": 1798437591686,
+      "message": "Adicionou Dark · Séries ¬w¬"
+    },
     {
       "at": 1798437548156,
       "message": "Apaga lista \"eu\""
