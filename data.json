@@ -278,9 +278,19 @@
       "name": "testtt",
       "color": "#ff8fab",
       "items": []
+    },
+    {
+      "id": "my6ulzhe2898gp",
+      "name": "rest",
+      "color": "#ff8fab",
+      "items": []
     }
   ],
   "history": [
+    {
+      "at": 1798436420834,
+      "message": "Adiciona lista \"rest\""
+    },
     {
       "at": 1798436417883,
       "message": "Adiciona lista \"testtt\""
