@@ -266,9 +266,19 @@
           "cover": ""
         }
       ]
+    },
+    {
+      "id": "my6vcs9n0kfg0v",
+      "name": "Ere Blender to do",
+      "color": "#ffd166",
+      "items": []
     }
   ],
   "history": [
+    {
+      "at": 1798437671195,
+      "message": "Adiciona lista \"Ere Blender to do\""
+    },
     {
       "at": 1798437591686,
       "message": "Adicionou Dark · Séries ¬w¬"
