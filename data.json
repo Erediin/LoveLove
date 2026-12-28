@@ -115,7 +115,13 @@
         {
           "id": "mu6doz4inan2zd",
           "text": "TWD: The ones who live",
-          "checked": true
+          "checked": true,
+          "favorite": false,
+          "priority": 0,
+          "date": "",
+          "ere": 5,
+          "dada": 0,
+          "cover": ""
         },
         {
           "id": "mug0tqtdm2jgih",
@@ -228,6 +234,10 @@
     }
   ],
   "history": [
+    {
+      "at": 1798436305037,
+      "message": "Editou TWD: The ones who live em Séries ¬w¬"
+    },
     {
       "at": 1798436296624,
       "message": "Editou VIkings em Séries ¬w¬"
