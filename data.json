@@ -314,6 +314,10 @@
   ],
   "history": [
     {
+      "at": 1798439303383,
+      "message": "Adicionou pasta: figurinha"
+    },
+    {
       "at": 1798438951753,
       "message": "Adicionou pasta: ideia booth joias"
     },
@@ -489,6 +493,11 @@
       "id": "my6w48cpz80k3u",
       "name": "ideia booth joias",
       "url": "https://www.pinterest.com/feehpipper/ideia-booth-joias/"
+    },
+    {
+      "id": "my6wbro74ivw4d",
+      "name": "figurinha",
+      "url": "https://www.pinterest.com/feehpipper/figurinha/"
     }
   ]
 }
