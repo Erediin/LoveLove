@@ -284,9 +284,19 @@
       "name": "rest",
       "color": "#ff8fab",
       "items": []
+    },
+    {
+      "id": "my6um1lwr4noaj",
+      "name": "eu",
+      "color": "#ff8fab",
+      "items": []
     }
   ],
   "history": [
+    {
+      "at": 1798436423588,
+      "message": "Adiciona lista \"eu\""
+    },
     {
       "at": 1798436420834,
       "message": "Adiciona lista \"rest\""
