@@ -667,7 +667,7 @@
 (function () {
   "use strict";
 
-  const SITE_VERSION = "2.0.1";
+  const SITE_VERSION = "2.0.2";
   const LS_KEY = "listas-casal-config-v1";
   const PENDING_KEY = "listas-casal-pending-v1";
   const PALETTE = ["#ff8fab", "#ffb37b", "#ffd166", "#7fe3b4", "#7ec8f2", "#c9a6f5"];
@@ -814,9 +814,13 @@
 
   // ---------- connection flow ----------
   let revision=0, retryTimer, conflict=false, refreshing=false, connecting=false;
+  function validStart(s){
+    return s===undefined || s==="" || (typeof s==="string" && /^\d{4}-\d\d-\d\d$/.test(s) &&
+      Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10)===s);
+  }
   function valid(d) {
     const unique = arr => Array.isArray(arr) && arr.every(x=>x && typeof x.id==="string" && x.id) && new Set(arr.map(x=>x.id)).size===arr.length;
-    return d && unique(d.lists) && d.lists.every(l=>typeof l.name==="string" && unique(l.items) &&
+    return d && validStart(d.togetherSince) && unique(d.lists) && d.lists.every(l=>typeof l.name==="string" && unique(l.items) &&
       l.items.every(i=>typeof i.text==="string" && typeof i.checked==="boolean" &&
         (!i.date || (typeof i.date==="string" && /^\d{4}-\d\d-\d\d$/.test(i.date))))) &&
       (!d.history || (Array.isArray(d.history) && d.history.every(h=>h && typeof h.message==="string" && Number.isFinite(h.at))));
@@ -1002,20 +1006,31 @@
   root.classList.toggle("dark",localStorage.getItem("love-dark")==="1");
   el("theme").onclick=()=>localStorage.setItem("love-dark",root.classList.toggle("dark")?"1":"0");
   function counter(){
-    const s=localStorage.getItem("love-start");
+    const s=data?.togetherSince ?? localStorage.getItem("love-start");
     const days=(Date.parse(day(new Date()))-Date.parse(s))/86400000;
     el("subtitle").textContent=days>=0?"Ere e Dada · "+days+(days===1?" dia":" dias")+" juntos":"Listas do Ere e da Dada";
   }
   counter();setInterval(counter,60000);
   el("prefs").onclick=()=>{
     show("Nosso espaço");
-    const start=field("Juntos desde",localStorage.getItem("love-start"),"date");start.max=day(new Date());
+    const legacy=localStorage.getItem("love-start")||"";
+    const initial=data.togetherSince ?? legacy;
+    const start=field("Juntos desde",initial,"date");start.max=day(new Date());
+    if(data.togetherSince===undefined && legacy)node("small","Esta data está só neste aparelho. Salve para compartilhar com os dois.");
+    node("small","A data fica no GitHub com as listas. Em repositórios públicos, qualquer pessoa pode vê-la, inclusive no histórico.");
     const covers=choose("Capas automáticas",[["0","Desligadas"],["1","Buscar na Wikipédia"]],localStorage.getItem("love-covers")||"0");
-    node("small","Preferências só deste aparelho. A busca envia os títulos à Wikipédia e pode trazer uma imagem aproximada. Você pode definir uma capa nos detalhes.");
+    node("small","A opção de capas vale só neste aparelho. A busca envia os títulos à Wikipédia e pode trazer uma imagem aproximada. Você pode definir uma capa nos detalhes.");
     btn("Salvar preferências",()=>{
       if(!start.reportValidity())return;
-      localStorage.setItem("love-start",start.value);localStorage.setItem("love-covers",covers.value);
-      counter();sheet.close();render();
+      const value=start.value;
+      const changed=value!==initial;
+      const migrating=data.togetherSince===undefined && !!legacy;
+      const share=changed || (migrating && confirm("Compartilhar a data deste aparelho no GitHub? Cancelar salva apenas a preferência de capas."));
+      if(changed && !confirm(value?"Salvar "+pretty(value)+" para os dois no GitHub?":"Remover a data para os dois?"))return;
+      localStorage.setItem("love-covers",covers.value);
+      sheet.close();
+      if(share)withSave(()=>{data.togetherSince=value},value?"Atualizou Juntos desde":"Removeu Juntos desde");
+      else render();
     },true);
     node("small","Para instalar, use o menu do navegador ou Compartilhar → Adicionar à Tela de Início.");
   };
@@ -1027,7 +1042,8 @@
       try{
         const f=file.files[0];if(!f||f.size>900000)throw Error();
         const v=JSON.parse(await f.text());
-        if(!valid(v)||Object.keys(v).some(k=>!["lists","history"].includes(k)))throw Error();
+        if(!valid(v)||Object.keys(v).some(k=>!["lists","history","togetherSince"].includes(k)))throw Error();
+        if(v.togetherSince===undefined && data.togetherSince!==undefined)v.togetherSince=data.togetherSince;
         if(confirm("Substituir todas as listas por "+v.lists.length+" listas do backup? Isso afeta os dois. Uma cópia atual será baixada.")){
           download();sheet.close();withSave(()=>data=v,"Restaurou um backup");
         }
@@ -1121,6 +1137,7 @@
   el("addListBtn").addEventListener("click", openNewListModal);
 
   function render() {
+    counter();
     layoutObserver.disconnect();
     layoutObserver.observe(board);
     const drafts=new Map(Array.from(board.querySelectorAll(".add-item-form input"),i=>[i.dataset.list,i.value]));
