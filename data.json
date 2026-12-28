@@ -271,10 +271,20 @@
       "id": "my6vcs9n0kfg0v",
       "name": "Ere Blender to do",
       "color": "#ffd166",
-      "items": []
+      "items": [
+        {
+          "id": "my6vd715afo4ec",
+          "text": "Coleira pra roupa 1",
+          "checked": false
+        }
+      ]
     }
   ],
   "history": [
+    {
+      "at": 1798437690329,
+      "message": "Adicionou Coleira pra roupa 1 · Ere Blender to do"
+    },
     {
       "at": 1798437671195,
       "message": "Adiciona lista \"Ere Blender to do\""
