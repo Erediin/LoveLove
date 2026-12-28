@@ -481,8 +481,48 @@
     .board { margin: 4px 14px; }
     .item-delete { opacity: 1; }
   }
+
+  [hidden]{display:none!important}
+  :root{--text-muted:#816679;--accent:#df326b}
+  :root.dark{color-scheme:dark;--bg-a:#241c2d;--bg-b:#191728;--surface:#31273b;--surface-2:#403248;--text:#fff1f6;--text-muted:#d0b6cc;--border:#59405a;--accent:#e94b81}
+  .dark :is(.modal,.connect-panel,.version-badge,.status-pill,.icon-btn,input:not([type=checkbox]),.item:hover,select){background:var(--surface-2);color:var(--text)}
+  .dark .list-card{box-shadow:none}
+  .modal,dialog{max-height:88dvh;overflow:auto}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:4px 14px}
+  #tools button,dialog button,dialog input,dialog select,.detail{
+    border:1px solid var(--border);background:var(--surface);color:var(--text);
+    font:700 14px var(--font-body);padding:10px 14px;border-radius:14px;transition:background .18s,transform .18s}
+  #tools button:hover,dialog button:hover,.detail:hover{background:var(--surface-2);transform:translateY(-1px)}
+  #tools #draw,dialog .action{background:var(--accent);color:white;border-color:transparent}
+  dialog{width:min(440px,94vw);padding:24px;border:1px solid var(--border);border-radius:24px;color:var(--text);background:var(--surface);box-shadow:0 15px 65px #431b4325}
+  dialog::backdrop{background:#29132e66;backdrop-filter:blur(4px)}
+  dialog h2{margin:0 44px 16px 0;font:700 25px var(--font-display);overflow-wrap:anywhere}
+  dialog .close{position:absolute;right:16px;top:16px;font-size:20px;padding:4px 12px}
+  #panel{display:grid;gap:12px;overflow-wrap:anywhere;grid-template-columns:minmax(0,1fr)}
+  #panel>*{margin:0;min-width:0}
+  #panel label{display:grid;gap:4px;font-weight:700}
+  #panel :is(input,select){min-width:0;width:100%;background:var(--surface-2)}
+  .detail{padding:3px 6px;border:none;background:transparent;font-size:19px;color:var(--text-muted)}
+  .item-text{cursor:pointer}
+  .item-text small{display:block;font-size:12px;color:var(--text-muted);text-decoration:none}
+  .item{align-items:center;transition:background .2s}
+  .item img{width:36px;height:49px;border-radius:7px;object-fit:cover}
+  .meter{background:var(--surface-2);height:5px;border-radius:6px;overflow:hidden}
+  .meter i{display:block;height:100%;background:var(--list-color);border-radius:6px}
+  #statusPill{cursor:pointer}
+  #conflict{text-align:center;padding:12px;background:var(--surface)}
+  .days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+  .days button{padding:8px 0;border-radius:9px}
+  .days .planned{background:var(--accent-soft);color:var(--accent);font-weight:900}
+  .today{outline:2px solid var(--accent)}
+  .add-item-form input,.list-title-row,.brand{min-width:0}
+  .list-card h2{overflow-wrap:anywhere}
+  .list-card{transition:box-shadow .22s}
+  .list-card:hover{box-shadow:0 8px 24px #932b681a}
+  @media(max-width:550px){.bar{display:grid;grid-template-columns:1fr 1fr}.bar button{min-width:0;padding:8px!important}.topbar-actions{max-width:122px}.brand .heart{display:none}.brand h1{font-size:24px}.status-pill{white-space:normal;overflow-wrap:anywhere}.version-badge{display:none}}
+  @media(prefers-reduced-motion:no-preference){dialog[open]{animation:appear .18s ease-out}@keyframes appear{from{opacity:0;transform:translateY(9px)}}}
 </style>
-</head>
+<link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#df326b"></head>
 <body>
 
 <header class="topbar">
@@ -505,6 +545,18 @@
   </div>
 </header>
 
+<section id="tools" hidden>
+  <div class="bar">
+    <button id="draw">⚄ Sortear</button><button id="agenda">▦ Calendário</button>
+    <button id="log">◷ Histórico</button><button id="prefs">♡ Nosso espaço</button>
+    <button id="theme" aria-label="Alternar tema">☾ Tema</button>
+    <button id="backup">Backup</button>
+    <button id="install" hidden>Instalar</button>
+  </div>
+  <div id="conflict" hidden>Outra versão foi salva. Suas mudanças locais estão pausadas. <button id="remote">Baixar minha versão e abrir a do GitHub</button></div>
+</section>
+<dialog id="sheet"><form method="dialog"><button class="close" aria-label="Fechar">×</button></form>
+<h2 id="sheetTitle"></h2><div id="panel"></div></dialog>
 <main>
 
   <!-- Not connected yet -->
@@ -615,7 +667,7 @@
 (function () {
   "use strict";
 
-  const SITE_VERSION = "1.4.0";
+  const SITE_VERSION = "2.0.0";
   const LS_KEY = "listas-casal-config-v1";
   const PENDING_KEY = "listas-casal-pending-v1";
   const PALETTE = ["#ff8fab", "#ffb37b", "#ffd166", "#7fe3b4", "#7ec8f2", "#c9a6f5"];
@@ -637,7 +689,7 @@
   }
 
   function colorForList(list) {
-    if (list.color) return list.color;
+    if (/^#[0-9a-f]{6}$/i.test(list.color)) return list.color;
     let hash = 0;
     const s = String(list.id || list.name || "");
     for (let i = 0; i < s.length; i++) hash = (hash * 31 + s.charCodeAt(i)) >>> 0;
@@ -683,7 +735,7 @@
     try {
       localStorage.setItem(PENDING_KEY, JSON.stringify({
         owner: config.owner, repo: config.repo, branch: config.branch, path: config.path,
-        data, savedAt: Date.now()
+        data, base:currentSha, savedAt: Date.now()
       }));
     } catch (e) { /* storage full or unavailable, worst case we just lose this safety net */ }
   }
@@ -761,115 +813,252 @@
   }
 
   // ---------- connection flow ----------
-  async function connect(cfg, { silent } = {}) {
-    config = cfg;
-    setStatus("busy", "conectando...");
-    try {
-      const result = await ghFetchFile();
-      if (result.notFound) {
-        data = { lists: [] };
-        currentSha = null;
-        await ghSaveFile(data, "Cria arquivo de listas");
-        setStatus("ok", "conectado");
-      } else {
-        data = result.content && Array.isArray(result.content.lists) ? result.content : { lists: [] };
-        currentSha = result.sha;
-        setStatus("ok", "conectado");
-      }
+  let revision=0, retryTimer, conflict=false, refreshing=false, connecting=false;
+  function valid(d) {
+    const unique = arr => Array.isArray(arr) && arr.every(x=>x && typeof x.id==="string" && x.id) && new Set(arr.map(x=>x.id)).size===arr.length;
+    return d && unique(d.lists) && d.lists.every(l=>typeof l.name==="string" && unique(l.items) &&
+      l.items.every(i=>typeof i.text==="string" && typeof i.checked==="boolean" &&
+        (!i.date || (typeof i.date==="string" && /^\d{4}-\d\d-\d\d$/.test(i.date))))) &&
+      (!d.history || (Array.isArray(d.history) && d.history.every(h=>h && typeof h.message==="string" && Number.isFinite(h.at))));
+  }
+  function download(value=data){
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:"application/json"}));
+    a.download="LoveLove-"+Date.now()+".json";
+    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  }
+  function collision(){
+    conflict=true;
+    el("conflict").hidden=false;
+    setStatus("error","conflito");
+  }
+  async function connect(cfg,{silent}={}){
+    if(connecting || saving || revision || refreshing) return false;
+    const old=config;
+    connecting=true;
+    config=cfg;
+    try{
+      const pending=readPending();
+      if(pending && !sameRepo(pending,cfg)) throw Error("Reconecte a lista com alterações pendentes primeiro.");
+      const remote=await ghFetchFile();
+      if(remote.notFound && pending) throw Error("Arquivo pendente indisponível.");
+      if(!remote.notFound && !valid(remote.content)) throw Error("Formato inesperado. Nenhum dado foi alterado.");
       persistConfig(cfg);
-      connectPanel.style.display = "none";
-      board.style.display = "block";
-      el("addListBtn").hidden = false;
-      render();
-
-      // Did a previous session leave a change that never made it to GitHub?
-      const pending = readPending();
-      if (pending && sameRepo(pending, cfg)) {
-        data = pending.data;
-        render();
-        setStatus("busy", "salvando alteração pendente...");
-        try {
-          await trySaveWithRetries("Sincroniza alteração pendente", 3);
-          clearPending();
-          setStatus("ok", "salvo");
-        } catch (err) {
-          console.error(err);
-          scheduleBackgroundRetry("Sincroniza alteração pendente");
+      currentSha=remote.sha||null;
+      data=remote.content||{lists:[]};
+      connectPanel.style.display="none";
+      board.style.display="block";
+      el("addListBtn").hidden=el("tools").hidden=false;
+      setStatus("ok","conectado");
+      if(pending && valid(pending.data)){
+        if(JSON.stringify(pending.data)===JSON.stringify(data)) clearPending();
+        else {
+          data=pending.data; revision++;
+          if(pending.base!==currentSha) collision();
+          else flush();
         }
       }
-
+      render();
       return true;
-    } catch (err) {
-      setStatus("error", "erro de conexão");
-      if (!silent) showConnError(err.message);
-      return false;
-    }
+    } catch(e){config=old; setStatus("error","erro de conexão");showConnError(e.message);return false}
+    finally{connecting=false}
   }
-
-  function showConnError(msg) { el("connError").textContent = msg; }
-
-  // ---------- data mutations ----------
-  async function trySaveWithRetries(message, attemptsLeft) {
-    try {
-      await ghSaveFile(data, message);
-      return true;
-    } catch (err) {
-      // 409 = the sha we sent is out of date (someone/something else wrote to
-      // the file in between). Refresh the sha and try again a couple of
-      // times before bothering the user with it.
-      if (err.status === 409 && attemptsLeft > 0) {
-        await new Promise(r => setTimeout(r, 350));
-        try {
-          const latest = await ghFetchFile();
-          if (!latest.notFound) currentSha = latest.sha;
-        } catch (e) { /* fall through and retry with what we have */ }
-        return trySaveWithRetries(message, attemptsLeft - 1);
+  function showConnError(message){el("connError").textContent=message}
+  async function flush(){
+    if(saving || conflict || !revision)return;
+    clearTimeout(retryTimer);
+    saving=true;
+    try{
+      while(revision){
+        setStatus("busy","salvando…");
+        const n=revision;
+        await ghSaveFile(data,"Atualiza LoveLove");
+        if(n===revision){revision=0;clearPending()}
+        else savePending();
       }
-      throw err;
+      setStatus("ok","salvo");
+    }catch(e){
+      if([409,422].includes(e.status))collision();
+      else {setStatus("error","pendente • tentar novamente");retryTimer=setTimeout(flush,15000)}
+    }finally{saving=false}
+  }
+  function withSave(change,message){
+    if(connecting || conflict){alert("Resolva a conexão ou o conflito antes de editar.");render();return}
+    change();
+    data.history=[{at:Date.now(),message},...(data.history||[])].slice(0,100);
+    revision++;savePending();render();flush();
+  }
+  async function refresh(){
+    if(!data || saving || revision || refreshing || connecting || document.hidden || document.querySelector("dialog[open],.modal-backdrop.open") || document.activeElement.matches("input,textarea,select"))return;
+    refreshing=true;
+    const before=currentSha;
+    try{
+      const remote=await ghFetchFile();
+      if(before!==currentSha || revision || document.querySelector("dialog[open],.modal-backdrop.open") || document.activeElement.matches("input,textarea,select"))return;
+      if(remote.notFound && !currentSha)return;
+      if(!valid(remote.content))throw Error();
+      if(remote.sha!==currentSha){currentSha=remote.sha;data=remote.content;render()}
+      setStatus("ok","conectado");
+    }catch{if(!revision)setStatus("error","sem atualização")}
+    finally{refreshing=false}
+  }
+  setInterval(refresh,45000);
+  document.addEventListener("visibilitychange",refresh);
+  window.addEventListener("online",()=>revision?flush():refresh());
+  el("statusPill").onclick=()=>revision?flush():refresh();
+  el("remote").onclick=()=>{
+    if(confirm("Baixar a cópia local e abrir a versão do GitHub? A cópia local também ficará guardada neste navegador.")){
+      localStorage.setItem("love-recovery",JSON.stringify(data));download();clearPending();location.reload();
     }
+  };
+  const panel=el("panel"),sheet=el("sheet");
+  function show(title){
+    panel.replaceChildren();el("sheetTitle").textContent=title;
+    if(!sheet.open)sheet.showModal();
+    sheet.scrollTop=0;
   }
-
-  let backgroundRetryTimer = null;
-  let backgroundRetryDelay = 4000;
-
-  function scheduleBackgroundRetry(message) {
-    if (backgroundRetryTimer) return; // already scheduled
-    setStatus("error", "sem conexão, tentando de novo...");
-    backgroundRetryTimer = setTimeout(async () => {
-      backgroundRetryTimer = null;
-      try {
-        await trySaveWithRetries(message, 1);
-        clearPending();
-        backgroundRetryDelay = 4000;
-        setStatus("ok", "salvo");
-      } catch (err) {
-        console.error(err);
-        backgroundRetryDelay = Math.min(backgroundRetryDelay * 1.6, 30000);
-        scheduleBackgroundRetry(message);
-      }
-    }, backgroundRetryDelay);
+  function node(tag,text,parent=panel){
+    const n=document.createElement(tag);n.textContent=text;parent.append(n);return n;
   }
-
-  async function withSave(mutator, message) {
-    mutator();
-    render();
-    savePending();
-    if (saving) return;
-    saving = true;
-    setStatus("busy", "salvando...");
-    try {
-      await trySaveWithRetries(message, 3);
-      clearPending();
-      backgroundRetryDelay = 4000;
-      setStatus("ok", "salvo");
-    } catch (err) {
-      console.error(err);
-      scheduleBackgroundRetry(message);
-    } finally {
-      saving = false;
+  function btn(label,click,primary=false,parent=panel){
+    const b=node("button",label,parent);b.onclick=click;if(primary)b.className="action";return b;
+  }
+  function field(label,value,type="text"){
+    const input=node("input","",node("label",label));input.type=type;input.value=value||"";return input;
+  }
+  function choose(label,options,value){
+    const select=node("select","",node("label",label));
+    options.forEach(([key,title])=>node("option",title,select).value=key);
+    select.value=value;return select;
+  }
+  const all=()=>data.lists.flatMap(list=>list.items.map(item=>({list,item})));
+  const day=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+  const pretty=s=>s.split("-").reverse().join("/");
+  const stars=Array.from({length:6},(_,i)=>[String(i),i?"★".repeat(i):"Sem nota"]);
+  function details(list,item){
+    show("Detalhes");
+    const title=field("Título",item.text);title.maxLength=200;
+    const fav=choose("Favorito",[["0","Não"],["1","♥ Sim"]],item.favorite?"1":"0");
+    const rank=choose("Prioridade",[["0","Normal"],["1","Alta"],["2","Primeiro da fila"]],item.priority||0);
+    const date=field("Programar no calendário",item.date,"date");
+    const ere=choose("Nota do Ere",stars,item.ere||0),dada=choose("Nota da Dada",stars,item.dada||0);
+    const cover=field("Capa opcional (URL HTTPS)",item.cover,"url");
+    node("small","Os dois podem editar as notas. Estes dados ficam no repositório compartilhado e são públicos se ele for público.");
+    btn("Salvar alterações",()=>{
+      if(!title.value.trim()){title.focus();return}
+      if(cover.value && !/^https:\/\//i.test(cover.value)){alert("Use uma imagem HTTPS.");return}
+      sheet.close();
+      withSave(()=>Object.assign(item,{text:title.value.trim(),favorite:fav.value==="1",priority:+rank.value,date:date.value,ere:+ere.value,dada:+dada.value,cover:cover.value}),"Editou "+title.value.trim()+" em "+list.name);
+    },true);
+    btn("Remover item",()=>{if(confirm("Remover "+item.text+"?")){sheet.close();deleteItem(list.id,item.id)}});
+  }
+  el("draw").onclick=()=>{
+    show("O que vamos fazer?");
+    const filter=choose("Sortear entre",[["","Todas as listas"],...data.lists.map(l=>[l.id,l.name])],"");
+    const result=node("h3","");
+    function pick(){
+      const choices=all().filter(x=>!x.item.checked&&(!filter.value||x.list.id===filter.value));
+      const x=choices[Math.floor(Math.random()*choices.length)];
+      result.textContent=x?x.item.text+" · "+x.list.name:"Nada pendente por aqui.";
     }
+    filter.onchange=pick;btn("Sortear de novo",pick,true);pick();
+  };
+  function calendar(d=new Date()){
+    show("Calendário");
+    const y=d.getFullYear(),m=d.getMonth(),start=new Date(y,m,1);
+    const nav=node("div","",panel);nav.className="bar";
+    btn("‹",()=>calendar(new Date(y,m-1,1)),false,nav);
+    btn(start.toLocaleDateString("pt-BR",{month:"long",year:"numeric"}),()=>calendar(),false,nav);
+    btn("›",()=>calendar(new Date(y,m+1,1)),false,nav);
+    const grid=node("div","");grid.className="days";
+    const events=all().filter(x=>x.item.date?.startsWith(day(start).slice(0,7))).sort((a,b)=>a.item.date.localeCompare(b.item.date));
+    for(const c of "DSTQQSS")node("small",c,grid);
+    for(let i=0;i<start.getDay();i++)node("span","",grid);
+    for(let i=1;i<=new Date(y,m+1,0).getDate();i++){
+      const key=day(new Date(y,m,i));
+      const b=btn(i,()=>{
+        show(pretty(key));
+        events.filter(x=>x.item.date===key).forEach(x=>btn(x.item.text,()=>details(x.list,x.item)));
+        const options=all().filter(x=>!x.item.checked);
+        if(options.length){
+          const sel=choose("Programar item pendente",options.map((x,j)=>[j,x.list.name+" · "+x.item.text]),0);
+          btn("Agendar",()=>{const x=options[sel.value];withSave(()=>x.item.date=key,"Agendou "+x.item.text+" para "+pretty(key));calendar(start)},true);
+        }
+        btn("Voltar",()=>calendar(start));
+      },false,grid);
+      if(events.some(x=>x.item.date===key))b.classList.add("planned");
+      if(key===day(new Date()))b.classList.add("today");
+    }
+    if(!events.length)node("p","Escolha um dia para marcar algo juntos.");
+    events.forEach(x=>btn(pretty(x.item.date)+" · "+x.item.text,()=>details(x.list,x.item)));
   }
-
+  el("agenda").onclick=()=>calendar();
+  el("log").onclick=()=>{
+    show("Últimas atividades");
+    if(!data.history?.length)node("p","As próximas alterações vão aparecer aqui.");
+    for(const h of data.history||[]){node("small",new Date(h.at).toLocaleString("pt-BR"));node("p",h.message)}
+  };
+  const root=document.documentElement;
+  root.classList.toggle("dark",localStorage.getItem("love-dark")==="1");
+  el("theme").onclick=()=>localStorage.setItem("love-dark",root.classList.toggle("dark")?"1":"0");
+  function counter(){
+    const s=localStorage.getItem("love-start");
+    const days=(Date.parse(day(new Date()))-Date.parse(s))/86400000;
+    el("subtitle").textContent=days>=0?"Ere e Dada · "+days+(days===1?" dia":" dias")+" juntos":"Listas do Ere e da Dada";
+  }
+  counter();setInterval(counter,60000);
+  el("prefs").onclick=()=>{
+    show("Nosso espaço");
+    const start=field("Juntos desde",localStorage.getItem("love-start"),"date");start.max=day(new Date());
+    const covers=choose("Capas automáticas",[["0","Desligadas"],["1","Buscar na Wikipédia"]],localStorage.getItem("love-covers")||"0");
+    node("small","Preferências só deste aparelho. A busca envia os títulos à Wikipédia e pode trazer uma imagem aproximada. Você pode definir uma capa nos detalhes.");
+    btn("Salvar preferências",()=>{
+      if(!start.reportValidity())return;
+      localStorage.setItem("love-start",start.value);localStorage.setItem("love-covers",covers.value);
+      counter();sheet.close();render();
+    },true);
+    node("small","Para instalar, use o menu do navegador ou Compartilhar → Adicionar à Tela de Início.");
+  };
+  el("backup").onclick=()=>{
+    show("Backup das listas");
+    btn("Baixar dados em JSON",()=>download(),true);
+    const file=field("Restaurar um arquivo JSON","","file");file.accept=".json";
+    btn("Restaurar listas",async()=>{
+      try{
+        const f=file.files[0];if(!f||f.size>900000)throw Error();
+        const v=JSON.parse(await f.text());
+        if(!valid(v)||Object.keys(v).some(k=>!["lists","history"].includes(k)))throw Error();
+        if(confirm("Substituir todas as listas por "+v.lists.length+" listas do backup? Isso afeta os dois. Uma cópia atual será baixada.")){
+          download();sheet.close();withSave(()=>data=v,"Restaurou um backup");
+        }
+      }catch{alert("Escolha um backup válido do LoveLove de até 900 KB.")}
+    });
+  };
+  const images=new Map();
+  let queue=Promise.resolve();
+  function picture(row,item){
+    const manual=typeof item.cover==="string" && item.cover.startsWith("https://");
+    if(!manual && localStorage.getItem("love-covers")!=="1")return;
+    const img=node("img","",row);img.hidden=true;img.alt="";img.loading="lazy";img.referrerPolicy="no-referrer";
+    img.onload=()=>img.hidden=false;
+    if(manual){img.src=item.cover;return}
+    if(!images.has(item.text)){
+      queue=queue.then(async()=>{
+        if(localStorage.getItem("love-covers")!=="1")return;
+        await new Promise(r=>setTimeout(r,400));
+        const q=new URLSearchParams({origin:"*",action:"query",generator:"search",gsrsearch:item.text,gsrlimit:1,prop:"pageimages",pithumbsize:180,format:"json",formatversion:2});
+        const res=await fetch("https://pt.wikipedia.org/w/api.php?"+q,{referrerPolicy:"no-referrer",signal:AbortSignal.timeout(6000)});
+        return (await res.json()).query?.pages?.[0]?.thumbnail?.source;
+      }).catch(()=>null);
+      images.set(item.text,queue);
+    }
+    images.get(item.text).then(url=>{if(url && img.isConnected)img.src=url});
+  }
+  window.addEventListener("beforeinstallprompt",e=>{
+    e.preventDefault();el("install").hidden=false;
+    el("install").onclick=async()=>{await e.prompt();el("install").hidden=true};
+  });
+  if("serviceWorker" in navigator && location.protocol==="https:")navigator.serviceWorker.register("./sw.js").catch(console.warn);
   function addList(name, color) {
     withSave(() => {
       data.lists.push({ id: uid(), name: name.trim(), color, items: [] });
@@ -892,20 +1081,20 @@
   function addItem(listId, text) {
     const list = data.lists.find(l => l.id === listId);
     if (!list) return;
-    withSave(() => { list.items.push({ id: uid(), text: text.trim(), checked: false }); }, `Adiciona item em "${list.name}"`);
+    withSave(() => { list.items.push({ id: uid(), text: text.trim(), checked: false }); }, `Adicionou ${text.trim()} · ${list.name}`);
   }
 
   function toggleItem(listId, itemId) {
     const list = data.lists.find(l => l.id === listId);
     const item = list && list.items.find(i => i.id === itemId);
     if (!item) return;
-    withSave(() => { item.checked = !item.checked; }, `${item.checked ? "Marca" : "Desmarca"} item em "${list.name}"`);
+    withSave(() => { item.checked = !item.checked; }, `${item.checked ? "Desmarcou" : "Concluiu"} ${item.text} · ${list.name}`);
   }
 
   function deleteItem(listId, itemId) {
     const list = data.lists.find(l => l.id === listId);
     if (!list) return;
-    withSave(() => { list.items = list.items.filter(i => i.id !== itemId); }, `Remove item de "${list.name}"`);
+    withSave(() => { list.items = list.items.filter(i => i.id !== itemId); }, `Removeu ${item.text} · ${list.name}`);
   }
 
   // ---------- rendering ----------
@@ -933,6 +1122,7 @@
   function render() {
     layoutObserver.disconnect();
     layoutObserver.observe(board);
+    const drafts=new Map(Array.from(board.querySelectorAll(".add-item-form input"),i=>[i.dataset.list,i.value]));
     board.innerHTML = "";
 
     data.lists.forEach(list => {
@@ -961,6 +1151,8 @@
       head.querySelector("h2").textContent = list.name;
       head.querySelector(".list-menu-btn").addEventListener("click", () => deleteList(list.id));
       card.appendChild(head);
+      const meter=node("div","",card);meter.className="meter";
+      node("i","",meter).style.width=(total?100*done/total:0)+"%";
 
       const swatchRow = document.createElement("div");
       swatchRow.className = "color-swatch-row";
@@ -981,7 +1173,7 @@
       const itemsWrap = document.createElement("div");
       itemsWrap.className = "items";
 
-      const sorted = [...list.items].sort((a, b) => Number(a.checked) - Number(b.checked));
+      const sorted = [...list.items].sort((a, b) => Number(a.checked) - Number(b.checked) || (b.priority||0)-(a.priority||0) || Number(!!b.favorite)-Number(!!a.favorite));
 
       if (!sorted.length) {
         const hint = document.createElement("div");
@@ -1004,15 +1196,13 @@
         text.className = "item-text";
         text.textContent = item.text;
 
-        const del = document.createElement("button");
-        del.className = "item-delete";
-        del.title = "Remover";
-        del.innerHTML = "&times;";
-        del.addEventListener("click", () => deleteItem(list.id, item.id));
-
-        row.appendChild(checkbox);
-        row.appendChild(text);
-        row.appendChild(del);
+        checkbox.setAttribute("aria-label","Concluir "+item.text);
+        text.onclick=()=>details(list,item);
+        const meta=[item.favorite?"♥":"",item.priority===2?"Primeiro":item.priority?"Alta":"",item.date?pretty(item.date):"",item.ere?"E "+item.ere+"★":"",item.dada?"D "+item.dada+"★":""].filter(Boolean);
+        if(meta.length)node("small",meta.join(" · "),text);
+        row.appendChild(checkbox);picture(row,item);row.appendChild(text);
+        const more=btn("⋯",()=>details(list,item),false,row);
+        more.className="detail";more.setAttribute("aria-label","Editar "+item.text);
         itemsWrap.appendChild(row);
       });
 
@@ -1021,10 +1211,12 @@
       const form = document.createElement("form");
       form.className = "add-item-form";
       form.innerHTML = `<input type="text" placeholder="adicionar..." maxlength="200"><button type="submit">+</button>`;
+      const draft=form.querySelector("input");
+      draft.dataset.list=list.id; draft.value=drafts.get(list.id)||"";
       form.addEventListener("submit", (e) => {
         e.preventDefault();
         const input = form.querySelector("input");
-        if (input.value.trim()) { addItem(list.id, input.value); input.value = ""; }
+        if (input.value.trim()) { const value=input.value;input.value="";addItem(list.id,value);Array.from(board.querySelectorAll(".add-item-form input")).find(i=>i.dataset.list===list.id)?.focus();return }
         input.focus();
       });
       card.appendChild(form);
@@ -1124,6 +1316,7 @@
   });
 
   el("forgetBtn").addEventListener("click", () => {
+    if(revision){alert("Ainda há alterações pendentes.");return}
     if (confirm("Isso apaga o token e a configuração salvos neste navegador (os dados no GitHub continuam intactos). Continuar?")) {
       clearConfig();
       location.reload();
