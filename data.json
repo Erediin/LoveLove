@@ -273,15 +273,13 @@
       "name": "amo",
       "color": "#ff8fab",
       "items": []
-    },
-    {
-      "id": "my6um7he4ypiu3",
-      "name": "a dada",
-      "color": "#ff8fab",
-      "items": []
     }
   ],
   "history": [
+    {
+      "at": 1798437544619,
+      "message": "Apaga lista \"a dada\""
+    },
     {
       "at": 1798437433162,
       "message": "Atualizou Juntos desde"
