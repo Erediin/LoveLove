@@ -506,7 +506,6 @@
   .item-text{cursor:pointer}
   .item-text small{display:block;font-size:12px;color:var(--text-muted);text-decoration:none}
   .item{align-items:center;transition:background .2s}
-  .item img{width:36px;height:49px;border-radius:7px;object-fit:cover}
   .meter{background:var(--surface-2);height:5px;border-radius:6px;overflow:hidden}
   .meter i{display:block;height:100%;background:var(--list-color);border-radius:6px}
   #statusPill{cursor:pointer}
@@ -521,6 +520,18 @@
   .list-card:hover{box-shadow:0 8px 24px #932b681a}
   @media(max-width:550px){.bar{display:grid;grid-template-columns:1fr 1fr}.bar button{min-width:0;padding:8px!important}.topbar-actions{max-width:122px}.brand .heart{display:none}.brand h1{font-size:24px}.status-pill{white-space:normal;overflow-wrap:anywhere}.version-badge{display:none}}
   @media(prefers-reduced-motion:no-preference){dialog[open]{animation:appear .18s ease-out}@keyframes appear{from{opacity:0;transform:translateY(9px)}}}
+  #tools [aria-pressed="true"]{background:var(--text);color:var(--surface)}
+  #tools nav button{min-width:118px;border-radius:24px}
+  #folders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,410px),1fr));gap:22px;margin:8px clamp(14px,4vw,56px)}
+  #folders article,.empty-pins{box-sizing:border-box;background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:18px;box-shadow:0 8px 28px #873d7410;min-width:0}
+  #folders article:only-child{width:min(100%,670px);justify-self:center}
+  .pin-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+  #folders h2{font:700 22px var(--font-display);margin:0;overflow-wrap:anywhere}
+  .pin-head button{background:var(--surface-2);color:var(--text);padding:9px 14px;border:1px solid var(--border);border-radius:12px}
+  #folders iframe{display:block;width:100%;height:530px;border:none;background:white;border-radius:14px;margin-bottom:12px}
+  #folders a{color:var(--accent);font-weight:700;text-decoration:none}
+  .empty-pins{text-align:center;max-width:620px;margin:24px auto;padding:34px}
+  .empty-pins button{background:var(--accent);color:white;border:none;border-radius:18px;padding:12px 20px;font-weight:700}
 </style>
 <link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#df326b"></head>
 <body>
@@ -546,7 +557,11 @@
 </header>
 
 <section id="tools" hidden>
-  <div class="bar">
+  <nav class="bar" aria-label="Seções">
+    <button id="listsTab" aria-pressed="true">Listas</button>
+    <button id="pinsTab" aria-pressed="false">Pinterest</button>
+  </nav>
+  <div class="bar" id="listTools">
     <button id="draw">⚄ Sortear</button><button id="agenda">▦ Calendário</button>
     <button id="log">◷ Histórico</button><button id="prefs">♡ Nosso espaço</button>
     <button id="theme" aria-label="Alternar tema">☾ Tema</button>
@@ -599,6 +614,7 @@
   </div>
 
   <!-- Board -->
+  <section id="folders" aria-label="Pastas do Pinterest" hidden></section>
   <div class="board" id="board" style="display:none;"></div>
 
 </main>
@@ -667,7 +683,7 @@
 (function () {
   "use strict";
 
-  const SITE_VERSION = "2.0.2";
+  const SITE_VERSION = "2.1.0";
   const LS_KEY = "listas-casal-config-v1";
   const PENDING_KEY = "listas-casal-pending-v1";
   const PALETTE = ["#ff8fab", "#ffb37b", "#ffd166", "#7fe3b4", "#7ec8f2", "#c9a6f5"];
@@ -820,7 +836,7 @@
   }
   function valid(d) {
     const unique = arr => Array.isArray(arr) && arr.every(x=>x && typeof x.id==="string" && x.id) && new Set(arr.map(x=>x.id)).size===arr.length;
-    return d && validStart(d.togetherSince) && unique(d.lists) && d.lists.every(l=>typeof l.name==="string" && unique(l.items) &&
+    return d && validStart(d.togetherSince) && validFolders(d.folders) && unique(d.lists) && d.lists.every(l=>typeof l.name==="string" && unique(l.items) &&
       l.items.every(i=>typeof i.text==="string" && typeof i.checked==="boolean" &&
         (!i.date || (typeof i.date==="string" && /^\d{4}-\d\d-\d\d$/.test(i.date))))) &&
       (!d.history || (Array.isArray(d.history) && d.history.every(h=>h && typeof h.message==="string" && Number.isFinite(h.at))));
@@ -946,13 +962,11 @@
     const rank=choose("Prioridade",[["0","Normal"],["1","Alta"],["2","Primeiro da fila"]],item.priority||0);
     const date=field("Programar no calendário",item.date,"date");
     const ere=choose("Nota do Ere",stars,item.ere||0),dada=choose("Nota da Dada",stars,item.dada||0);
-    const cover=field("Capa opcional (URL HTTPS)",item.cover,"url");
     node("small","Os dois podem editar as notas. Estes dados ficam no repositório compartilhado e são públicos se ele for público.");
     btn("Salvar alterações",()=>{
       if(!title.value.trim()){title.focus();return}
-      if(cover.value && !/^https:\/\//i.test(cover.value)){alert("Use uma imagem HTTPS.");return}
       sheet.close();
-      withSave(()=>Object.assign(item,{text:title.value.trim(),favorite:fav.value==="1",priority:+rank.value,date:date.value,ere:+ere.value,dada:+dada.value,cover:cover.value}),"Editou "+title.value.trim()+" em "+list.name);
+      withSave(()=>Object.assign(item,{text:title.value.trim(),favorite:fav.value==="1",priority:+rank.value,date:date.value,ere:+ere.value,dada:+dada.value}),"Editou "+title.value.trim()+" em "+list.name);
     },true);
     btn("Remover item",()=>{if(confirm("Remover "+item.text+"?")){sheet.close();deleteItem(list.id,item.id)}});
   }
@@ -1018,16 +1032,13 @@
     const start=field("Juntos desde",initial,"date");start.max=day(new Date());
     if(data.togetherSince===undefined && legacy)node("small","Esta data está só neste aparelho. Salve para compartilhar com os dois.");
     node("small","A data fica no GitHub com as listas. Em repositórios públicos, qualquer pessoa pode vê-la, inclusive no histórico.");
-    const covers=choose("Capas automáticas",[["0","Desligadas"],["1","Buscar na Wikipédia"]],localStorage.getItem("love-covers")||"0");
-    node("small","A opção de capas vale só neste aparelho. A busca envia os títulos à Wikipédia e pode trazer uma imagem aproximada. Você pode definir uma capa nos detalhes.");
     btn("Salvar preferências",()=>{
       if(!start.reportValidity())return;
       const value=start.value;
       const changed=value!==initial;
       const migrating=data.togetherSince===undefined && !!legacy;
-      const share=changed || (migrating && confirm("Compartilhar a data deste aparelho no GitHub? Cancelar salva apenas a preferência de capas."));
-      if(changed && !confirm(value?"Salvar "+pretty(value)+" para os dois no GitHub?":"Remover a data para os dois?"))return;
-      localStorage.setItem("love-covers",covers.value);
+      const share=changed || migrating;
+      if(share && !confirm(value?"Salvar "+pretty(value)+" para os dois no GitHub?":"Remover a data para os dois?"))return;
       sheet.close();
       if(share)withSave(()=>{data.togetherSince=value},value?"Atualizou Juntos desde":"Removeu Juntos desde");
       else render();
@@ -1042,34 +1053,15 @@
       try{
         const f=file.files[0];if(!f||f.size>900000)throw Error();
         const v=JSON.parse(await f.text());
-        if(!valid(v)||Object.keys(v).some(k=>!["lists","history","togetherSince"].includes(k)))throw Error();
+        if(!valid(v)||Object.keys(v).some(k=>!["lists","history","togetherSince","folders"].includes(k)))throw Error();
+        if(v.folders===undefined && data.folders)v.folders=data.folders;
         if(v.togetherSince===undefined && data.togetherSince!==undefined)v.togetherSince=data.togetherSince;
-        if(confirm("Substituir todas as listas por "+v.lists.length+" listas do backup? Isso afeta os dois. Uma cópia atual será baixada.")){
+        if(confirm("Restaurar as pastas incluídas no backup e substituir todas as listas por "+v.lists.length+" listas do backup? Isso afeta os dois. Uma cópia atual será baixada.")){
           download();sheet.close();withSave(()=>data=v,"Restaurou um backup");
         }
       }catch{alert("Escolha um backup válido do LoveLove de até 900 KB.")}
     });
   };
-  const images=new Map();
-  let queue=Promise.resolve();
-  function picture(row,item){
-    const manual=typeof item.cover==="string" && item.cover.startsWith("https://");
-    if(!manual && localStorage.getItem("love-covers")!=="1")return;
-    const img=node("img","",row);img.hidden=true;img.alt="";img.loading="lazy";img.referrerPolicy="no-referrer";
-    img.onload=()=>img.hidden=false;
-    if(manual){img.src=item.cover;return}
-    if(!images.has(item.text)){
-      queue=queue.then(async()=>{
-        if(localStorage.getItem("love-covers")!=="1")return;
-        await new Promise(r=>setTimeout(r,400));
-        const q=new URLSearchParams({origin:"*",action:"query",generator:"search",gsrsearch:item.text,gsrlimit:1,prop:"pageimages",pithumbsize:180,format:"json",formatversion:2});
-        const res=await fetch("https://pt.wikipedia.org/w/api.php?"+q,{referrerPolicy:"no-referrer",signal:AbortSignal.timeout(6000)});
-        return (await res.json()).query?.pages?.[0]?.thumbnail?.source;
-      }).catch(()=>null);
-      images.set(item.text,queue);
-    }
-    images.get(item.text).then(url=>{if(url && img.isConnected)img.src=url});
-  }
   window.addEventListener("beforeinstallprompt",e=>{
     e.preventDefault();el("install").hidden=false;
     el("install").onclick=async()=>{await e.prompt();el("install").hidden=true};
@@ -1134,10 +1126,102 @@
     board.style.height = Math.max(0, ...heights) + "px";
   }
   const layoutObserver = new ResizeObserver(layoutBoard);
-  el("addListBtn").addEventListener("click", openNewListModal);
+  // Only public board URLs, never a Pin, profile, invitation or redirect.
+  function boardURL(value){
+    try{
+      const u=new URL(value);
+      if(u.protocol!=="https:" || u.port || u.username || u.password ||
+         !/^(?:(?:www|[a-z]{2})\.)?pinterest\.(?:com|com\.br|pt)$/i.test(u.hostname))return null;
+      const parts=u.pathname.match(/^\/([\w-]+)\/([^/]+)\/?$/);
+      if(!parts || /^(pin|search|ideas|today|settings|explore|board|invite|login|_created|business)$/i.test(parts[1]))return null;
+      const slug=decodeURIComponent(parts[2]);
+      if(!/^[\p{L}\p{M}\p{N}_-]+$/u.test(slug) || slug.startsWith("_"))return null;
+      return "https://www.pinterest.com/"+parts[1]+"/"+encodeURIComponent(slug)+"/";
+    }catch{return null}
+  }
+  function validFolders(folders){
+    return folders===undefined || (Array.isArray(folders) &&
+      folders.every(f=>f && typeof f.id==="string" && f.id && typeof f.name==="string" && f.name.trim() &&
+        typeof f.url==="string" && boardURL(f.url)===f.url) &&
+      new Set(folders.map(f=>f.id)).size===folders.length);
+  }
+  let pinsOpen=false;
+  function editFolder(folder){
+    show(folder?"Editar pasta":"Adicionar pasta");
+    const link=field("Link completo da pasta pública",folder?.url,"url");
+    link.placeholder="https://www.pinterest.com/perfil/pasta/";
+    const title=field("Nome no LoveLove (opcional)",folder?.name);
+    title.maxLength=65;
+    node("small","Abra a pasta no navegador e copie o endereço completo. Links pin.it e pins individuais não funcionam. O nome e o link ficam públicos no GitHub.");
+    const warning=node("small","");
+    warning.setAttribute("role","alert");
+    btn(folder?"Salvar alterações":"Adicionar pasta",()=>{
+      const url=boardURL(link.value.trim());
+      if(!url){warning.textContent="Use o link da pasta, no formato pinterest.com/perfil/pasta/ com https://.";link.focus();return}
+      if(data.folders?.some(f=>f.id!==folder?.id && f.url===url)){warning.textContent="Essa pasta já está no LoveLove.";return}
+      const name=title.value.trim()||decodeURIComponent(url.split("/")[4]).replaceAll("-"," ");
+      sheet.close();
+      withSave(()=>{
+        if(folder)Object.assign(folder,{name,url});
+        else (data.folders??=[]).push({id:uid(),name,url});
+      },(folder?"Editou pasta: ":"Adicionou pasta: ")+name);
+    },true);
+    if(folder)btn("Remover do LoveLove",()=>{
+      if(!confirm("Remover esta pasta do LoveLove? A pasta original continua no Pinterest."))return;
+      sheet.close();
+      withSave(()=>{data.folders=data.folders.filter(f=>f.id!==folder.id)},"Removeu pasta: "+folder.name);
+    });
+    link.focus();
+  }
+  function renderFolders(){
+    const area=el("folders");
+    area.replaceChildren();
+    if(!data.folders?.length){
+      const empty=node("div","",area);empty.className="empty-pins";
+      node("h2","Nossas pastas do Pinterest",empty);
+      node("p","Escolha uma pasta pública para ver os pins aqui. Vocês dois podem adicionar pastas.",empty);
+      btn("＋ Adicionar a primeira pasta",()=>editFolder(),true,empty);
+      return;
+    }
+    for(const folder of data.folders){
+      const card=node("article","",area);
+      const head=node("div","",card);head.className="pin-head";
+      node("h2",folder.name,head);
+      btn("Editar",()=>editFolder(folder),false,head);
+      const url=boardURL(folder.url);
+      if(!url)continue;
+      // Keep third-party code isolated from the parent page and its GitHub token.
+      const frame=document.createElement("iframe");
+      frame.title="Pinterest · "+folder.name;
+      frame.loading="lazy";
+      frame.setAttribute("sandbox","allow-scripts allow-popups allow-popups-to-escape-sandbox");
+      frame.referrerPolicy="no-referrer";
+      frame.srcdoc='<meta name="referrer" content="no-referrer"><style>body{margin:0;text-align:center;font:14px system-ui;color:#776070}a{color:inherit}</style>'+
+        '<a data-pin-do="embedBoard" data-pin-scale-height="390" data-pin-scale-width="105" href="'+url+'">Se os pins não aparecerem, use o link abaixo.</a>'+
+        '<script async defer src="https://assets.pinterest.com/js/pinit.js"><\/script>';
+      card.append(frame);
+      const open=node("a","Abrir no Pinterest ↗",card);
+      open.href=url;open.target="_blank";open.rel="noopener noreferrer";
+    }
+  }
+  function switchTab(pins){
+    pinsOpen=pins;
+    el("folders").hidden=!pins;
+    board.hidden=pins;
+    el("listTools").hidden=pins;
+    el("listsTab").setAttribute("aria-pressed",String(!pins));
+    el("pinsTab").setAttribute("aria-pressed",String(pins));
+    el("addListBtn").innerHTML='<span aria-hidden="true">＋</span> '+(pins?"Nova pasta":"Nova lista");
+    if(pins)renderFolders();
+    else{el("folders").replaceChildren();layoutBoard()}
+  }
+  el("listsTab").onclick=()=>switchTab(false);
+  el("pinsTab").onclick=()=>switchTab(true);
+  el("addListBtn").addEventListener("click",()=>pinsOpen?editFolder():openNewListModal());
 
   function render() {
     counter();
+    if(pinsOpen)renderFolders();
     layoutObserver.disconnect();
     layoutObserver.observe(board);
     const drafts=new Map(Array.from(board.querySelectorAll(".add-item-form input"),i=>[i.dataset.list,i.value]));
@@ -1218,7 +1302,7 @@
         text.onclick=()=>details(list,item);
         const meta=[item.favorite?"♥":"",item.priority===2?"Primeiro":item.priority?"Alta":"",item.date?pretty(item.date):"",item.ere?"E "+item.ere+"★":"",item.dada?"D "+item.dada+"★":""].filter(Boolean);
         if(meta.length)node("small",meta.join(" · "),text);
-        row.appendChild(checkbox);picture(row,item);row.appendChild(text);
+        row.appendChild(checkbox);row.appendChild(text);
         const more=btn("⋯",()=>details(list,item),false,row);
         more.className="detail";more.setAttribute("aria-label","Editar "+item.text);
         itemsWrap.appendChild(row);
