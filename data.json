@@ -314,6 +314,10 @@
   ],
   "history": [
     {
+      "at": 1798438951753,
+      "message": "Adicionou pasta: ideia booth joias"
+    },
+    {
       "at": 1798438171709,
       "message": "Adicionou pasta: Booth ideias"
     },
@@ -480,6 +484,11 @@
       "id": "my6vnigte8x0b4",
       "name": "Booth ideias",
       "url": "https://www.pinterest.com/feehpipper/ideia-booth/"
+    },
+    {
+      "id": "my6w48cpz80k3u",
+      "name": "ideia booth joias",
+      "url": "https://www.pinterest.com/feehpipper/ideia-booth-joias/"
     }
   ]
 }
