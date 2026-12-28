@@ -290,9 +290,19 @@
       "name": "eu",
       "color": "#ff8fab",
       "items": []
+    },
+    {
+      "id": "my6um3omfq7uaw",
+      "name": "amo",
+      "color": "#ff8fab",
+      "items": []
     }
   ],
   "history": [
+    {
+      "at": 1798436426278,
+      "message": "Adiciona lista \"amo\""
+    },
     {
       "at": 1798436423588,
       "message": "Adiciona lista \"eu\""
