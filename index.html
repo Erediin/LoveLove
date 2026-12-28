@@ -50,7 +50,8 @@
   /* ---------- Top bar ---------- */
 
   header.topbar {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
     justify-content: space-between;
     padding: 30px clamp(20px, 5vw, 56px) 12px;
@@ -124,28 +125,14 @@
   .icon-btn:hover { border-color: var(--accent); transform: translateY(-1px) rotate(-8deg); }
   .icon-btn svg { width: 19px; height: 19px; }
 
-  /* ---------- Board (Trello-like row) ---------- */
+  /* Vertical board */
 
   main { flex: 1; padding: 16px 0 60px; min-width: 0; }
 
-  .board {
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: flex-start;
-    gap: 18px;
-    overflow-x: auto;
-    padding: 8px clamp(20px, 5vw, 56px) 24px;
-    scroll-snap-type: x proximity;
-  }
-
-  .board::-webkit-scrollbar { height: 10px; }
-  .board::-webkit-scrollbar-track { background: transparent; }
-  .board::-webkit-scrollbar-thumb { background: #ffcfe0; border-radius: 10px; }
-
+  .board { position: relative; margin: 8px clamp(20px, 5vw, 56px) 24px; }
   .list-card {
-    width: 280px;
-    flex: 0 0 280px;
-    scroll-snap-align: start;
+    position: absolute;
+    overflow-wrap: anywhere;
     background: var(--surface);
     border: 1.5px solid var(--border);
     border-radius: var(--radius);
@@ -320,27 +307,7 @@
   .empty-hint { font-size: 13px; font-weight: 600; color: var(--text-muted); padding: 4px 6px; }
 
   /* Add list card */
-  .add-list-card {
-    width: 220px;
-    flex: 0 0 220px;
-    min-height: 130px;
-    scroll-snap-align: start;
-    border: 2px dashed #ffc2d6;
-    border-radius: var(--radius);
-    background: rgba(255,255,255,.4);
-    color: #ff5c8a;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: 15px;
-    transition: transform .15s, background .15s;
-  }
-  .add-list-card:hover { transform: translateY(-2px); background: rgba(255,255,255,.7); }
-  .add-list-card .plus { font-size: 30px; line-height: 1; }
+
 
   /* ---------- Empty / not-connected state ---------- */
 
@@ -502,8 +469,17 @@
     z-index: 5;
   }
 
-  @media (max-width: 480px) {
-    .list-card, .add-list-card { width: 78vw; flex-basis: 78vw; }
+  #addListBtn { grid-column: 2; width: auto; margin: 0; padding: 10px 28px; border-radius: 24px; }
+  #addListBtn span { font-size: 20px; vertical-align: middle; }
+  .topbar-actions { grid-column: 3; justify-self: end; }
+  @media (max-width: 760px) {
+    header.topbar { grid-template-columns: 1fr auto; padding: 20px 14px 0; gap: 12px; }
+    .topbar-actions { grid-column: 2; grid-row: 1; flex-wrap: wrap-reverse; justify-content: end; }
+    #addListBtn { grid-column: 1 / -1; grid-row: 2; width: 100%; }
+    .brand { gap: 6px; }
+    .brand .heart { font-size: 22px; }
+    .board { margin: 4px 14px; }
+    .item-delete { opacity: 1; }
   }
 </style>
 </head>
@@ -517,6 +493,7 @@
       <p id="subtitle">Listas do Ere e da Dada</p>
     </div>
   </div>
+  <button hidden class="primary-btn" id="addListBtn"><span aria-hidden="true">＋</span> Nova lista</button>
   <div class="topbar-actions">
     <div class="status-pill" id="statusPill">
       <span class="status-dot" id="statusDot"></span>
@@ -801,7 +778,8 @@
       }
       persistConfig(cfg);
       connectPanel.style.display = "none";
-      board.style.display = "flex";
+      board.style.display = "block";
+      el("addListBtn").hidden = false;
       render();
 
       // Did a previous session leave a change that never made it to GitHub?
@@ -931,7 +909,30 @@
   }
 
   // ---------- rendering ----------
+  // Keep DOM order while filling the shortest column first.
+  function layoutBoard() {
+    const gap = 18;
+    const width = board.clientWidth;
+    if (!width) return;
+    const count = Math.max(1, Math.floor((width + gap) / (280 + gap)));
+    const size = (width - gap * (count - 1)) / count;
+    const heights = Array(count).fill(0);
+    const cards = Array.from(board.children);
+    for (const card of cards) card.style.width = size + "px";
+    for (const card of cards) {
+      const column = heights.indexOf(Math.min(...heights));
+      card.style.left = column * (size + gap) + "px";
+      card.style.top = heights[column] + "px";
+      heights[column] += card.offsetHeight + gap;
+    }
+    board.style.height = Math.max(0, ...heights) + "px";
+  }
+  const layoutObserver = new ResizeObserver(layoutBoard);
+  el("addListBtn").addEventListener("click", openNewListModal);
+
   function render() {
+    layoutObserver.disconnect();
+    layoutObserver.observe(board);
     board.innerHTML = "";
 
     data.lists.forEach(list => {
@@ -1031,11 +1032,8 @@
       board.appendChild(card);
     });
 
-    const addCard = document.createElement("button");
-    addCard.className = "add-list-card";
-    addCard.innerHTML = `<div class="plus">+</div><div>Nova lista</div>`;
-    addCard.addEventListener("click", openNewListModal);
-    board.appendChild(addCard);
+    layoutBoard();
+    for (const card of board.children) layoutObserver.observe(card);
   }
 
   // ---------- new list modal ----------
