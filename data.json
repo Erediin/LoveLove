@@ -38,8 +38,8 @@
           "favorite": false,
           "priority": 0,
           "date": "",
-          "ere": 0,
-          "dada": 3,
+          "ere": 3,
+          "dada": 0,
           "cover": ""
         },
         {
@@ -222,6 +222,10 @@
     }
   ],
   "history": [
+    {
+      "at": 1798436277976,
+      "message": "Editou Homem-Aranha: Um Novo Dia em Filmes para ver :D"
+    },
     {
       "at": 1798436266637,
       "message": "Editou apocalipse Z em Filmes para ver :D"
