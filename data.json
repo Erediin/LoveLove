@@ -267,15 +267,13 @@
       "name": "eu",
       "color": "#ff8fab",
       "items": []
-    },
-    {
-      "id": "my6um3omfq7uaw",
-      "name": "amo",
-      "color": "#ff8fab",
-      "items": []
     }
   ],
   "history": [
+    {
+      "at": 1798437546482,
+      "message": "Apaga lista \"amo\""
+    },
     {
       "at": 1798437544619,
       "message": "Apaga lista \"a dada\""
