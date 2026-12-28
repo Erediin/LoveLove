@@ -266,9 +266,19 @@
           "cover": ""
         }
       ]
+    },
+    {
+      "id": "my6ulu8ikw6205",
+      "name": "test",
+      "color": "#ff8fab",
+      "items": []
     }
   ],
   "history": [
+    {
+      "at": 1798436414034,
+      "message": "Adiciona lista \"test\""
+    },
     {
       "at": 1798436353547,
       "message": "Adicionou Vikings · Séries ¬w¬"
