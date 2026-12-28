@@ -78,7 +78,13 @@
         {
           "id": "mu5e0ekq7eqbpi",
           "text": "Baldurs Gays 3",
-          "checked": true
+          "checked": true,
+          "favorite": false,
+          "priority": 0,
+          "date": "",
+          "ere": 5,
+          "dada": 0,
+          "cover": ""
         },
         {
           "id": "mu5e138df4zw3d",
@@ -234,6 +240,10 @@
     }
   ],
   "history": [
+    {
+      "at": 1798436311217,
+      "message": "Editou Baldurs Gays 3 em Jogos para Jojar :3"
+    },
     {
       "at": 1798436305037,
       "message": "Editou TWD: The ones who live em Séries ¬w¬"
